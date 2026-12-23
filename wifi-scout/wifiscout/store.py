@@ -7,6 +7,7 @@ import re
 import threading
 import time
 
+from .osutil import replace_file
 from .wifi import guess_band
 
 DEFAULT_FLOORS = ["Main floor"]
@@ -37,7 +38,7 @@ class DataDir(object):
         temp = self.path(name + ".tmp")
         with open(temp, "w", encoding="utf-8") as handle:
             json.dump(data, handle, indent=1)
-        os.replace(temp, self.path(name))
+        replace_file(temp, self.path(name))
 
 
 def _clean_text(value, limit=60):

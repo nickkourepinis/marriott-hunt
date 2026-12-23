@@ -16,7 +16,11 @@ cd wifi-scout
 python3 -m wifiscout
 ```
 
-On Windows use `py -m wifiscout`. On a Mac, the first time you type `python3` macOS offers to install it
+On Windows use `py -m wifiscout`. Or the double-click way: put `wifiscout.pyz` (see *Single file*) and
+`windows/Run WiFi Scout.bat` in one folder and double-click the .bat. Results, `report.html` included,
+land in that same folder. `windows/READ ME FIRST.txt` has the steps.
+
+On a Mac, the first time you type `python3` macOS offers to install it
 (Command Line Tools). Accept, then run the command again.
 
 That one command:

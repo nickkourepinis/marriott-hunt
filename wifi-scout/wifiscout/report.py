@@ -1,7 +1,7 @@
 """Build the HTML report: one self-contained file, no network needed to open it."""
 from __future__ import annotations
 
-from . import audit
+from . import audit, osutil
 from .server import inline_page, json_for_script
 
 
@@ -26,6 +26,5 @@ def write(datadir, name="report.html"):
     for plan in bundle["survey"]["plans"].values():
         plan.pop("image", None)
     path = datadir.path(name)
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(render(bundle, plans=plans))
+    osutil.write_text(path, render(bundle, plans=plans))
     return path, bundle

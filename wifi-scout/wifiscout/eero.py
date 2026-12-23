@@ -14,6 +14,8 @@ import os
 import re
 import ssl
 
+from .osutil import replace_file
+
 API_HOST = "api-user.e2ro.com"
 API_PREFIX = "/2.2"
 
@@ -49,7 +51,7 @@ class EeroClient(object):
             os.chmod(temp, 0o600)
         except OSError:
             pass
-        os.replace(temp, self.session_path)
+        replace_file(temp, self.session_path)
 
     def signed_in(self):
         return bool(self.token)

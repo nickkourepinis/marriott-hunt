@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 
 if sys.platform == "darwin":
     PLATFORM = "mac"
@@ -119,3 +120,27 @@ def command_name():
     if script.endswith(".pyz"):
         return "%s %s" % (launcher, script)
     return "%s -m wifiscout" % launcher
+
+
+def replace_file(source, target, tries=25, wait=0.1):
+    """os.replace that waits out short locks.
+
+    On Windows a sync client (OneDrive, Dropbox) or a virus scanner can hold a
+    file for a moment, and renaming over it then fails. Retry for a few seconds.
+    """
+    for attempt in range(tries):
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            if attempt == tries - 1:
+                raise
+            time.sleep(wait)
+
+
+def write_text(path, text):
+    """Write a text file in one step: a reader never sees half of it."""
+    temp = path + ".tmp"
+    with open(temp, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    replace_file(temp, path)

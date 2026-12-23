@@ -1,0 +1,19 @@
+WiFi Scout: checks this home's Wi-Fi and internet
+
+ONE-TIME SETUP
+1. Install Python from https://www.python.org/downloads/ (the default options are fine).
+2. Windows 11: Settings > Privacy & security > Location. Turn on
+   "Let desktop apps access your location". Without it Windows hides Wi-Fi details.
+
+EACH TIME
+1. Double-click "Run WiFi Scout.bat".
+   If Windows shows "Windows protected your PC", click More info, then Run anyway.
+2. If Windows asks whether Python may use the network, tick Private networks and click Allow.
+3. Wait 1 to 2 minutes while it scans. A QR code appears.
+4. iPhone on the same Wi-Fi: open the Camera and scan the code.
+   Safari says the connection is not private. Tap Show Details, then "visit this website".
+5. In each room: tap the map where you stand, then tap "Measure here".
+   Start next to the router, then go to the far corners and anywhere Wi-Fi feels slow.
+6. Back at the laptop, press Ctrl-C. If asked "Terminate batch job (Y/N)?", press N.
+7. report.html is now in this folder. Double-click it to read it.
+   OneDrive syncs it, so Claude can read it too: just say it is done.

@@ -135,6 +135,45 @@ class CertificateTests(unittest.TestCase):
         self.assertIsNone(tlscert._inverse(6, 9))
 
 
+class FileLockTests(unittest.TestCase):
+    """OneDrive or a virus scanner can lock a file for a moment on Windows."""
+
+    def test_rename_waits_out_a_short_lock(self):
+        from unittest import mock
+        from wifiscout import osutil
+        folder = tempfile.mkdtemp()
+        try:
+            data = store.DataDir(folder)
+            real = os.replace
+            failures = [PermissionError("locked by OneDrive"), PermissionError("locked by OneDrive")]
+
+            def flaky(source, target):
+                if failures:
+                    raise failures.pop(0)
+                return real(source, target)
+
+            with mock.patch.object(osutil.os, "replace", flaky), mock.patch.object(osutil.time, "sleep", lambda s: None):
+                data.save_json("survey.json", {"spots": [1]})
+                osutil.write_text(data.path("report.html"), "<p>ok</p>")
+            self.assertEqual(data.load_json("survey.json"), {"spots": [1]})
+            with open(data.path("report.html"), encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), "<p>ok</p>")
+            self.assertEqual(failures, [])
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
+
+    def test_a_lock_that_never_clears_still_reports_the_error(self):
+        from unittest import mock
+        from wifiscout import osutil
+
+        def stuck(source, target):
+            raise PermissionError("locked")
+
+        with mock.patch.object(osutil.os, "replace", stuck), mock.patch.object(osutil.time, "sleep", lambda s: None):
+            with self.assertRaises(PermissionError):
+                osutil.replace_file("a", "b", tries=3)
+
+
 class SurveyStoreTests(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.mkdtemp()
