@@ -100,9 +100,21 @@ class CoverageRuleTests(unittest.TestCase):
 
     def test_all_good(self):
         spots = [spot("Kitchen", -50, 200, 5), spot("Den", -58, 150, 6)]
-        result = analyze.analyze(bundle(survey={"floors": ["Main floor"], "spots": spots, "collector_via": "ethernet"}))
+        result = analyze.analyze(bundle(survey={"floors": ["Main floor"], "spots": spots, "collector_via": "ethernet"},
+                                        speed={"down_mbps": 250, "up_mbps": 40, "errors": []}))
         self.assertIn("coverage_ok", ids(result))
         self.assertGreaterEqual(result["score"], 85)
+        self.assertEqual(result["verdict"], "Healthy. Nothing found that needs fixing.")
+        self.assertIsNone(result["score_note"])
+
+    def test_partial_check_is_not_called_healthy(self):
+        latency = {"online": True, "gateway": {"median": 1.0, "jitter": 0.2, "loss_pct": 0}, "internet": {"median": 9.0, "jitter": 1.0, "loss_pct": 0}}
+        result = analyze.analyze(bundle(latency=latency, wifi={"link": {"connected": False}, "channels": {}},
+                                        speed={"down_mbps": None, "up_mbps": None, "errors": ["down: could not look up the server"]}))
+        self.assertNotIn("Healthy", result["verdict"])
+        self.assertIn("partial check", result["verdict"])
+        self.assertEqual(result["unmeasured"], ["room-by-room coverage", "Wi-Fi signal", "internet speed"])
+        self.assertIn("room-by-room coverage, Wi-Fi signal and internet speed", result["score_note"])
 
     def test_floor_gap(self):
         spots = [spot("Kitchen", -48, 250, 4), spot("Den", -55, 200, 5),

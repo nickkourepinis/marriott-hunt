@@ -843,7 +843,21 @@ def build_plan(rep):
     return ordered
 
 
-def verdict(score, findings):
+def unmeasured(bundle, spots):
+    """The main things this run could not judge, in words for the reader."""
+    gaps = []
+    if not spots:
+        gaps.append("room-by-room coverage")
+    link = (bundle.get("wifi") or {}).get("link") or {}
+    if not spots and not link.get("connected") and not (bundle.get("eero") or {}).get("clients"):
+        gaps.append("Wi-Fi signal")
+    speed = bundle.get("speed") or {}
+    if speed.get("down_mbps") is None:
+        gaps.append("internet speed")
+    return gaps
+
+
+def verdict(score, findings, gaps=None):
     critical = [f for f in findings if f["severity"] == "critical"]
     major = [f for f in findings if f["severity"] == "major"]
     minor = [f for f in findings if f["severity"] == "minor"]
@@ -851,6 +865,9 @@ def verdict(score, findings):
         return "Needs attention. Start with: %s." % critical[0]["title"]
     if major:
         return "Works, with %d real problem%s to fix. Start with: %s." % (len(major), "" if len(major) == 1 else "s", major[0]["title"])
+    if gaps:
+        found = "%d small improvement%s available so far" % (len(minor), "" if len(minor) == 1 else "s") if minor else "No problems found so far"
+        return "%s, but this was a partial check." % found
     if minor:
         return "Healthy overall. %d small improvement%s available." % (len(minor), "" if len(minor) == 1 else "s")
     return "Healthy. Nothing found that needs fixing."
@@ -895,11 +912,16 @@ def analyze(bundle):
     speed = bundle.get("speed") or {}
     latency = bundle.get("latency") or {}
     channels = ((bundle.get("wifi") or {}).get("channels") or {})
+    gaps = unmeasured(bundle, spots) if measured else []
+    note = None
+    if gaps:
+        note = "Not measured yet: %s. The score covers only what was measured." % _names(gaps)
     return {
         "score": score if measured else None,
         "grade": letter(score) if measured else None,
-        "score_note": None if spots or not measured else "Coverage not measured yet: this score covers only what the computer could see.",
-        "verdict": verdict(score, findings) if measured else "Nothing measured yet.",
+        "score_note": note,
+        "unmeasured": gaps,
+        "verdict": verdict(score, findings, gaps) if measured else "Nothing measured yet.",
         "findings": findings,
         "plan": build_plan(rep),
         "coverage": coverage,
